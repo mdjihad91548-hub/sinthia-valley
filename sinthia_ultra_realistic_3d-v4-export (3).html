@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>জিহাদ & সিনথিয়া • 4K Ultra Realistic Valley v4</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body, html { width: 100%; height: 100%; overflow: hidden; background: #090d16; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #fff; }
+  #canvas-container { width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 1; }
+  
+  .top-ui { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; z-index: 10; gap: 8px; }
+  .pill { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px); padding: 8px 15px; border-radius: 22px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; pointer-events: auto; border: 1px solid rgba(244, 114, 182, 0.55); box-shadow: 0 6px 20px rgba(0,0,0,0.45); }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; pointer-events: auto; max-width: 74%; }
+  
+  button { background: rgba(15, 23, 42, 0.88); color: #fff; border: 1px solid rgba(255,255,255,0.22); padding: 7px 11px; border-radius: 16px; font-size: 12px; font-weight: 600; cursor: pointer; backdrop-filter: blur(8px); transition: all 0.18s; display: inline-flex; align-items: center; gap: 4px; }
+  button:active { transform: scale(0.94); }
+  button.pink { background: linear-gradient(135deg, #ec4899, #e11d48); border: none; box-shadow: 0 4px 15px rgba(236,72,153,0.5); }
+  button.purple { background: linear-gradient(135deg, #8b5cf6, #6d28d9); border: none; }
+  button.active { background: #ec4899; border-color: #fbcfe8; }
+
+  .bottom-ui { position: absolute; bottom: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; z-index: 10; }
+  #joy { width: 110px; height: 110px; background: rgba(255,255,255,0.14); border: 2px solid rgba(255,255,255,0.45); border-radius: 50%; position: relative; pointer-events: auto; touch-action: none; backdrop-filter: blur(6px); }
+  #knob { width: 44px; height: 44px; background: radial-gradient(circle, #f472b6, #db2777); border-radius: 50%; position: absolute; top: 31px; left: 31px; pointer-events: none; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
+  
+  .actions { display: flex; flex-direction: column; gap: 7px; align-items: flex-end; pointer-events: auto; max-width: 72%; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+
+  #card { position: absolute; top: 12%; left: 50%; transform: translateX(-50%); width: 92%; max-width: 480px; background: linear-gradient(135deg, rgba(219, 39, 119, 0.94), rgba(136, 19, 55, 0.96)); padding: 18px; border-radius: 24px; text-align: center; border: 2px solid #fbcfe8; display: none; z-index: 20; box-shadow: 0 18px 45px rgba(0,0,0,0.6); animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+  @keyframes popIn { from { transform: translate(-50%, -20px) scale(0.85); opacity: 0; } to { transform: translate(-50%, 0) scale(1); opacity: 1; } }
+  
+  #yes-box { margin-top: 10px; background: #fff; color: #be185d; padding: 10px 14px; border-radius: 16px; font-weight: 800; font-size: 15px; display: none; box-shadow: 0 6px 18px rgba(0,0,0,0.25); animation: bounce 0.8s infinite alternate; }
+  @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+
+  .modal { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(15, 23, 42, 0.97); padding: 20px; border-radius: 22px; border: 2px solid #ec4899; width: 94%; max-width: 450px; display: none; flex-direction: column; gap: 11px; z-index: 30; backdrop-filter: blur(12px); box-shadow: 0 20px 55px rgba(0,0,0,0.8); max-height: 88vh; overflow-y: auto; }
+  .modal h4 { color: #f472b6; font-size: 17px; text-align: center; }
+  .modal label { font-size: 12px; color: #cbd5e1; margin-bottom: 4px; display: block; }
+  .modal input[type="text"], .modal textarea, .modal select, .modal input[type="range"] { width: 100%; padding: 8px 10px; border-radius: 12px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 13px; }
+  .modal input[type="file"] { font-size: 12px; color: #e2e8f0; background: #1e293b; padding: 8px; border-radius: 10px; width: 100%; border: 1px dashed #ec4899; }
+  .color-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .color-dot { width: 28px; height: 28px; border-radius: 50%; cursor: pointer; border: 2px solid #fff; }
+  .shayeri-box { background: rgba(236, 72, 153, 0.16); border: 1px solid rgba(244, 114, 182, 0.45); padding: 12px; border-radius: 14px; font-size: 13px; line-height: 1.65; color: #fce7f3; text-align: center; }
+  .note-hint { font-size: 11px; color: #94a3b8; line-height: 1.5; }
+
+  .crop-stage { position: relative; width: 100%; height: 210px; background: #020617; border-radius: 14px; overflow: hidden; border: 1px solid #334155; display: flex; align-items: center; justify-content: center; }
+  .crop-stage canvas { max-width: 100%; max-height: 100%; touch-action: none; cursor: grab; }
+  .crop-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .time-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+  body.selfie .top-ui, body.selfie .bottom-ui, body.selfie #card { display: none !important; }
+  #unselfie { position: absolute; top: 16px; right: 16px; display: none; z-index: 40; background: rgba(0,0,0,0.75); }
+  body.selfie #unselfie { display: inline-flex; }
+</style>
+<script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
+</head>
+<body>
+
+<div id="canvas-container"></div>
+<button id="unselfie" onclick="document.body.classList.remove('selfie')">❌ সেলফি মোড বন্ধ</button>
+
+<div class="top-ui">
+  <div class="pill">💖 জিহাদ & সিনথিয়া • 4K Ultra Valley v4</div>
+  <div class="btn-group">
+    <button onclick="document.body.classList.add('selfie')">📷 সেলফি</button>
+    <button onclick="openM('m-letter')">💌 শায়েরী ও চিঠি</button>
+    <button onclick="openM('m-photo')">📸 ছবি সিলেক্ট</button>
+    <button onclick="openM('m-env')">🌤️ পরিবেশ (সময়)</button>
+    <button onclick="openM('m-music')">🎶 মিউজিক লাইব্রেরি</button>
+    <button onclick="openM('m-custom')">🎨 সাজসজ্জা</button>
+    <button onclick="toggleSound()" id="snd-btn">🔊 মিউজিক ও নদী</button>
+    <button onclick="nextTrack()">🎵 সুর বদলান</button>
+    <button onclick="cycleTime()" id="time-btn">🌅 বিকাল</button>
+    <button onclick="toggleFull()">⛶</button>
+  </div>
+</div>
+
+<div id="card">
+  <h3 id="c-title">❤️ তুমি & জিহাদ — সিনথিয়া ❤️</h3>
+  <p id="c-text" style="margin-top:6px; font-size:14px; line-height:1.65;">"তুমি আমার জীবনের সবচেয়ে সুন্দর গল্প। এই স্বচ্ছ নীল নদী, চারপাশের পাহাড় আর ঝরে পড়া ফুলের সাক্ষী রেখে বলছি—তুমি কি সারাজীবন আমার হাত ধরে এভাবেই পাশে থাকবে?"</p>
+  <div id="yes-box">🥺 হ্যাঁ! আমি সারাজীবন শুধু তোমারই থাকব! 💖🌹</div>
+</div>
+
+<div class="bottom-ui">
+  <div id="joy"><div id="knob"></div></div>
+  <div class="actions">
+    <div class="row">
+      <button onclick="zoom(-1.4)">➕ জুম</button>
+      <button onclick="zoom(1.4)">➖ জুম</button>
+      <button onclick="launchFirework()">🎆 আতশবাজি</button>
+      <button onclick="flowerRain=!flowerRain">🌸 ফুলের বৃষ্টি</button>
+      <button onclick="spawnLantern()">🏮 ফানুস</button>
+    </div>
+    <div class="row">
+      <button onclick="setMode('walk')" id="m-walk" class="active">🚶 হাঁটা</button>
+      <button onclick="setMode('bench')" id="m-bench">🪑 বেঞ্চে বসা</button>
+      <button onclick="setMode('boat')" id="m-boat">⛵ নৌকা চালানো</button>
+      <button onclick="setMode('rickshaw')" id="m-rickshaw">🛺 রিকশা</button>
+      <button onclick="ringBell()" id="bell-btn" style="display:none; background:#f59e0b; color:#000;">🔔 ক্রিং-ক্রিং</button>
+    </div>
+    <div class="row">
+      <button class="pink" onclick="startPropose()">🌹 প্রপোজ (গোলাপসহ)</button>
+      <button class="purple" onclick="doHug()">🤗 আলিঙ্গন</button>
+      <button style="background:linear-gradient(135deg,#f43f5e,#fb7185); border:none;" onclick="startDance()">💃 নাচ (Dance)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Environment / Time of Day Modal -->
+<div class="modal" id="m-env">
+  <h4>🌤️ পরিবেশ ও সময়ের সেটিংস</h4>
+  <div class="time-grid">
+    <button id="env-day" onclick="setTimeOfDay('day')">☀️ দিন</button>
+    <button id="env-noon" onclick="setTimeOfDay('noon')">🌞 দুপুর</button>
+    <button id="env-afternoon" class="active" onclick="setTimeOfDay('afternoon')">🌅 বিকাল</button>
+    <button id="env-night" onclick="setTimeOfDay('night')">🌕 রাত</button>
+  </div>
+  <div>
+    <label>সূর্য/আকাশের তীব্রতা ও কুয়াশা ব্যালেন্স:</label>
+    <input type="range" id="env-exposure" min="0.85" max="1.45" step="0.02" value="1.2" oninput="renderer.toneMappingExposure = parseFloat(this.value)">
+  </div>
+  <p class="note-hint">দিনে উজ্জ্বল আকাশ, দুপুরে তীক্ষ্ণ রোদ, বিকালে সোনালী গোধূলি এবং রাতে পূর্ণিমার আলো ও ফানুস সক্রিয় হয়।</p>
+  <button class="pink" onclick="closeM('m-env')">সম্পন্ন</button>
+</div>
+
+<!-- Love Letter & Shayeri Modal -->
+<div class="modal" id="m-letter">
+  <h4>💌 রোমান্টিক শায়েরী ও ভালোবাসার চিঠি</h4>
+  <div class="shayeri-box" id="shayeri-preview">
+    "তুমি হাসলে আকাশে রোদ ওঠে,<br>তুমি পাশে থাকলে পৃথিবী থেমে যায়—সিনথিয়া।"
+  </div>
+  <div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
+    <button onclick="nextShayeri()" style="background:#be185d;">✨ অন্য শায়েরী</button>
+    <button onclick="applyShayeriToCard()" style="background:#db2777;">📌 কার্ডে বসান</button>
+  </div>
+  <div>
+    <label>আপনার নিজের নাম:</label>
+    <input type="text" id="in-name" value="জিহাদ" placeholder="আপনার নাম লিখুন">
+  </div>
+  <div>
+    <label>সিনথিয়ার জন্য বিশেষ শায়েরি / চিঠি (তুমি দিয়ে):</label>
+    <textarea id="in-msg" rows="3">তুমি আমার প্রতিটা সকালের আলো, তুমি আমার রাতের জ্যোৎস্না। তুমি পাশে থাকলেই এই স্বচ্ছ নদী, চারপাশের পাহাড় আর সবকিছু আমার কাছে স্বর্গ হয়ে যায় সিনথিয়া।</textarea>
+  </div>
+  <div style="display:flex; gap:8px; justify-content:flex-end;">
+    <button onclick="closeM('m-letter')">বন্ধ</button>
+    <button class="pink" onclick="saveMsg()">কার্ডে সেভ করুন</button>
+  </div>
+</div>
+
+<!-- Interactive Photo Selector & Face Cropper Modal -->
+<div class="modal" id="m-photo">
+  <h4>📸 ছবি চুজ ও সুন্দরভাবে সিলেক্ট করুন</h4>
+  <div style="display:flex; gap:6px;">
+    <button id="crop-tab-boy" class="active" style="flex:1; justify-content:center;" onclick="switchCropTarget('boy')">জিহাদ (১)</button>
+    <button id="crop-tab-girl" style="flex:1; justify-content:center;" onclick="switchCropTarget('girl')">সিনথিয়া (২)</button>
+  </div>
+  <div>
+    <label id="crop-file-label">নতুন ছবি আপলোড করুন (অথবা নিচের প্রিভিউতে ড্র্যাগ করে মুখ সিলেক্ট করুন):</label>
+    <input type="file" accept="image/*" onchange="loadCropImageFromFile(event)">
+  </div>
+  <div class="crop-stage">
+    <canvas id="crop-canvas" width="360" height="200"></canvas>
+  </div>
+  <div class="crop-controls">
+    <div>
+      <label>জুম (Zoom):</label>
+      <input type="range" id="crop-zoom" min="0.6" max="2.6" step="0.02" value="1.15" oninput="updateCropParams()">
+    </div>
+    <div>
+      <label>ক্লিয়ারিটি / উজ্জ্বলতা:</label>
+      <input type="range" id="crop-bright" min="0.85" max="1.3" step="0.02" value="1.06" oninput="updateCropParams()">
+    </div>
+  </div>
+  <div style="display:flex; gap:8px; justify-content:space-between; flex-wrap:wrap;">
+    <button onclick="autoCenterFace()">🎯 অটো ফেস</button>
+    <button onclick="resetFace(cropTarget)">↺ রিসেট</button>
+    <button class="pink" onclick="applyCroppedFace()">✅ মুখে বসান</button>
+  </div>
+  <p class="note-hint">বৃত্তাকার ফ্রেমের ভেতরে ছবি টেনে (Drag) মুখ ঠিক মতো বসান, তারপর "মুখে বসান" চাপুন।</p>
+</div>
+
+<!-- Music Library & Custom Audio Modal -->
+<div class="modal" id="m-music">
+  <h4>🎶 রোমান্টিক মিউজিক লাইব্রেরি</h4>
+  <div>
+    <label>বিল্ট-ইন সুর বেছে নিন (৬টি ভিন্ন রোমান্টিক সুর):</label>
+    <select id="track-sel" onchange="selectTrack(parseInt(this.value))">
+      <option value="0">১. মিষ্টি পিয়ানো রোমান্স</option>
+      <option value="1">২. গোধূলি বেলার সুর</option>
+      <option value="2">৩. পূর্ণিমা রাতের ভালোবাসা</option>
+      <option value="3">৪. ভোরের শিশির ও বাঁশি</option>
+      <option value="4">৫. বৃষ্টির সন্ধ্যা (Lofi Love)</option>
+      <option value="5">৬. চিরদিনের প্রতিশ্রুতি (Waltz)</option>
+    </select>
+  </div>
+  <div>
+    <label>নিজের পছন্দের অডিও/গান অ্যাড করুন (MP3 / WAV / M4A):</label>
+    <input type="file" accept="audio/*" multiple onchange="addCustomAudio(event)">
+  </div>
+  <div id="custom-audio-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+  <button class="pink" onclick="closeM('m-music')">সম্পন্ন</button>
+</div>
+
+<!-- Customization Modal -->
+<div class="modal" id="m-custom">
+  <h4>🎨 পোশাক ও সাজসজ্জা</h4>
+  <div>
+    <label>সিনথিয়ার শাড়ির রঙ (ডিফল্ট: ছবি অনুযায়ী নীল/টিল):</label>
+    <div class="color-row">
+      <div class="color-dot" style="background:#0284c7;" onclick="setSaree(0x0284c7)"></div>
+      <div class="color-dot" style="background:#e11d48;" onclick="setSaree(0xe11d48)"></div>
+      <div class="color-dot" style="background:#0077b6;" onclick="setSaree(0x0077b6)"></div>
+      <div class="color-dot" style="background:#9333ea;" onclick="setSaree(0x9333ea)"></div>
+      <div class="color-dot" style="background:#16a34a;" onclick="setSaree(0x16a34a)"></div>
+      <div class="color-dot" style="background:#eab308;" onclick="setSaree(0xeab308)"></div>
+    </div>
+  </div>
+  <div>
+    <label>জিহাদের শার্টের রঙ:</label>
+    <div class="color-row">
+      <div class="color-dot" style="background:#e2e8f0;" onclick="setShirt(0xe2e8f0)"></div>
+      <div class="color-dot" style="background:#1e293b;" onclick="setShirt(0x1e293b)"></div>
+      <div class="color-dot" style="background:#2563eb;" onclick="setShirt(0x2563eb)"></div>
+      <div class="color-dot" style="background:#be123c;" onclick="setShirt(0xbe123c)"></div>
+    </div>
+  </div>
+  <button class="pink" onclick="closeM('m-custom')">সম্পন্ন</button>
+</div>
+
+<script>
+const EMBEDDED_PHOTOS = {
+  boy: "",
+  girl: ""
+};
+
+const container = document.getElementById('canvas-container');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xfdba74);
+scene.fog = new THREE.FogExp2(0xfdba74, 0.0033);
+
+const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 750);
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2.5));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.2;
+container.appendChild(renderer.domElement);
+
+// 4K Lighting
+const hemiLight = new THREE.HemisphereLight(0xfff1f2, 0x3f6212, 1.0);
+scene.add(hemiLight);
+
+const dirLight = new THREE.DirectionalLight(0xffedd5, 1.4);
+dirLight.position.set(45, 75, 38);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.width = 2048;
+dirLight.shadow.mapSize.height = 2048;
+scene.add(dirLight);
+
+const propLight = new THREE.PointLight(0xff1493, 0, 30);
+scene.add(propLight);
+
+// Larger Valley Ground & Walkable Path
+const grass = new THREE.Mesh(new THREE.PlaneGeometry(660, 660), new THREE.MeshStandardMaterial({ color: 0x3f6212, roughness: 0.85 }));
+grass.rotation.x = -Math.PI / 2; grass.position.set(45, 0, 0); grass.receiveShadow = true;
+scene.add(grass);
+
+const path = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 580), new THREE.MeshStandardMaterial({ color: 0xe7e5e4, roughness: 0.72 }));
+path.rotation.x = -Math.PI / 2; path.position.set(0, 0.02, 0); path.receiveShadow = true;
+scene.add(path);
+
+// Realistic Riverbank (Natural Pebbles, Mossy Soil, Reeds & Shoreline Stones)
+const bankSoilMat = new THREE.MeshStandardMaterial({ color: 0x574331, roughness: 0.92 });
+const bankMossMat = new THREE.MeshStandardMaterial({ color: 0x4d7c0f, roughness: 0.88 });
+const riverBank = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.14, 580), bankSoilMat);
+riverBank.position.set(-3.75, 0.04, 0); riverBank.receiveShadow = true;
+scene.add(riverBank);
+
+const bankEdge = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.18, 580), bankMossMat);
+bankEdge.position.set(-3.35, 0.06, 0); bankEdge.receiveShadow = true;
+scene.add(bankEdge);
+
+const pebbleColors = [0x9ca3af, 0x64748b, 0xd6d3d1, 0x78716c];
+for (let z = -150; z <= 150; z += 1.6) {
+  const pCol = pebbleColors[Math.abs(Math.floor(z * 3)) % pebbleColors.length];
+  const pebble = new THREE.Mesh(new THREE.DodecahedronGeometry(0.18 + (Math.abs(z) % 0.14), 0), new THREE.MeshStandardMaterial({ color: pCol, roughness: 0.55 }));
+  pebble.position.set(-3.2 + Math.sin(z * 0.7) * 0.45, 0.09, z);
+  pebble.scale.set(1.3, 0.55, 1.0);
+  scene.add(pebble);
+
+  if (Math.abs(Math.floor(z)) % 6 === 0 && Math.abs(z + 28) > 7) {
+    const reedGroup = new THREE.Group();
+    for (let r = 0; r < 4; r++) {
+      const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.025, 1.15 + r * 0.18, 5), new THREE.MeshStandardMaterial({ color: 0x65a30d, roughness: 0.7 }));
+      stalk.position.set((r - 1.5) * 0.09, 0.55, Math.sin(r) * 0.08);
+      stalk.rotation.z = (r - 1.5) * 0.09;
+      reedGroup.add(stalk);
+    }
+    reedGroup.position.set(-4.35, 0.05, z);
+    scene.add(reedGroup);
+  }
+}
+
+// Stepping Stones
+const stoneMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.65 });
+for (let z = -120; z <= 120; z += 4.5) {
+  const stone = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.5, 0.08, 14), stoneMat);
+  stone.position.set(4.5 + (z % 2) * 0.45, 0.04, z); stone.receiveShadow = true;
+  scene.add(stone);
+}
+
+// Crystal-Clear Blue River
+const riverGeo = new THREE.PlaneGeometry(230, 580, 56, 110);
+const riverBasePos = riverGeo.attributes.position.array.slice();
+const riverMat = new THREE.MeshStandardMaterial({
+  color: 0x0ea5e9, emissive: 0x0369a1, emissiveIntensity: 0.14,
+  roughness: 0.08, metalness: 0.72, transparent: true, opacity: 0.92
+});
+const river = new THREE.Mesh(riverGeo, riverMat);
+river.rotation.x = -Math.PI / 2; river.position.set(-119.5, 0.02, 0);
+scene.add(river);
+
+// Surrounding Mountains
+const mtnGroup = new THREE.Group();
+const mtnMat1 = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9, flatShading: true });
+const mtnMat2 = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.88, flatShading: true });
+const snowMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 });
+
+function addMountainRing(count, radiusDist, baseAngle, spreadAngle, minH, maxH) {
+  for (let i = 0; i < count; i++) {
+    const t = count === 1 ? 0 : i / (count - 1) - 0.5;
+    const ang = baseAngle + t * spreadAngle;
+    const h = minH + ((Math.sin(i * 1.9) + 1) * 0.5) * (maxH - minH);
+    const r = 24 + (i % 4) * 8;
+    const peak = new THREE.Mesh(new THREE.ConeGeometry(r, h, 8), i % 2 === 0 ? mtnMat1 : mtnMat2);
+    peak.position.set(Math.cos(ang) * radiusDist, h / 2 - 1, Math.sin(ang) * radiusDist);
+    mtnGroup.add(peak);
+    if (h > (minH + maxH) * 0.56) {
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.35, h * 0.32, 8), snowMat);
+      cap.position.set(peak.position.x, h - h * 0.16 - 1, peak.position.z);
+      mtnGroup.add(cap);
+    }
+  }
+}
+addMountainRing(17, 235, Math.PI, 1.35, 36, 78);
+addMountainRing(9, 250, -Math.PI / 2, 1.1, 30, 62);
+addMountainRing(9, 250, Math.PI / 2, 1.1, 30, 62);
+addMountainRing(10, 265, 0, 1.15, 28, 58);
+scene.add(mtnGroup);
+
+// Arched Wooden Bridge
+const woodMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.65 });
+const metalMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35 });
+const bridgeGroup = new THREE.Group();
+for (let i = -12; i <= 12; i++) {
+  const plank = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.22, 4.8), woodMat);
+  const archY = 0.65 + Math.cos(i * 0.14) * 2.0;
+  plank.position.set(-3.2 - (i + 12) * 1.08, archY, 0);
+  plank.castShadow = true; plank.receiveShadow = true;
+  bridgeGroup.add(plank);
+  if (i % 2 === 0) {
+    [-2.2, 2.2].forEach(rz => {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.45, 8), woodMat);
+      post.position.set(plank.position.x, archY + 0.72, rz);
+      bridgeGroup.add(post);
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+      lamp.position.set(plank.position.x, archY + 1.5, rz);
+      bridgeGroup.add(lamp);
+    });
+  }
+}
+bridgeGroup.position.set(0, 0, -28);
+scene.add(bridgeGroup);
+
+// Floating River Diyas
+const diyas = [];
+for (let i = 0; i < 50; i++) {
+  const dGroup = new THREE.Group();
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.15, 0.1, 10), new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xf43f5e : 0xfbbf24 }));
+  const flame = new THREE.Mesh(new THREE.SphereGeometry(0.095, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+  flame.position.y = 0.13;
+  dGroup.add(base, flame);
+  dGroup.position.set(-6.5 - Math.random() * 65, 0.08, (Math.random() - 0.5) * 220);
+  scene.add(dGroup);
+  diyas.push(dGroup);
+}
+
+// Detailed Multi-Petal Rose Builder for Garden Roses
+function createGardenRose(colorHex, scale = 1) {
+  const rose = new THREE.Group();
+  const petalMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.3, side: THREE.DoubleSide });
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.08 * scale, 12, 12), new THREE.MeshStandardMaterial({ color: 0x881337, roughness: 0.45 }));
+  rose.add(core);
+  for (let layer = 0; layer < 3; layer++) {
+    const count = 6 + layer * 3;
+    const rad = (0.06 + layer * 0.045) * scale;
+    for (let i = 0; i < count; i++) {
+      const ang = (i / count) * Math.PI * 2 + layer * 0.45;
+      const petal = new THREE.Mesh(new THREE.SphereGeometry(0.075 * scale, 10, 10, 0, Math.PI), petalMat);
+      petal.position.set(Math.cos(ang) * rad, 0.02 * layer * scale, Math.sin(ang) * rad);
+      petal.rotation.y = -ang; petal.rotation.x = 0.55 + layer * 0.28; petal.scale.set(1, 1.2, 0.42);
+      rose.add(petal);
+    }
+  }
+  const calyx = new THREE.Mesh(new THREE.ConeGeometry(0.11 * scale, 0.08 * scale, 5), new THREE.MeshStandardMaterial({ color: 0x15803d }));
+  calyx.rotation.x = Math.PI; calyx.position.y = -0.05 * scale;
+  rose.add(calyx);
+  return rose;
+}
+
+// Flower Planters, Rose Bushes, Realistic Trees, Benches, Lamp Posts
+const flowerColors = [0xf43f5e, 0xfacc15, 0x38bdf8, 0xa855f7, 0xfb923c, 0xf472b6];
+const leafShades = [0x15803d, 0x166534, 0x22c55e, 0x16a34a];
+const treePositions = [];
+const flowerSpots = [];
+
+for (let z = -121; z <= 121; z += 11) {
+  if (Math.abs(z + 28) < 6) continue;
+
+  const boxGroup = new THREE.Group();
+  const box = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.46, 4.5), woodMat);
+  box.position.y = 0.23; box.castShadow = true; box.receiveShadow = true;
+  boxGroup.add(box);
+  const soil = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.49, 4.3), new THREE.MeshStandardMaterial({ color: 0x3f2e21 }));
+  soil.position.y = 0.24; boxGroup.add(soil);
+
+  for (let fx = -0.68; fx <= 0.68; fx += 0.45) {
+    for (let fz = -1.75; fz <= 1.75; fz += 0.48) {
+      const col = flowerColors[Math.floor(Math.abs(fx * 10 + fz * 7 + z)) % flowerColors.length];
+      const bud = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 12), new THREE.MeshStandardMaterial({ color: col, roughness: 0.35 }));
+      bud.position.set(fx, 0.58 + (Math.abs(fx + fz) % 0.12), fz); bud.castShadow = true;
+      boxGroup.add(bud);
+    }
+  }
+  boxGroup.position.set(6.5, 0, z);
+  scene.add(boxGroup);
+  flowerSpots.push(new THREE.Vector3(6.5, 1.15, z));
+
+  // Realistic Rose Bush with Multi-Petal Roses
+  const roseBush = new THREE.Group();
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.08, 1.25, 8), new THREE.MeshStandardMaterial({ color: 0x15803d }));
+  stem.position.y = 0.62; roseBush.add(stem);
+  const bushLeafMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.72 });
+  [[-0.25, 0.9, 0.15, 0.38], [0.25, 1.0, -0.15, 0.36], [0, 1.15, 0, 0.42]].forEach(b => {
+    const m = new THREE.Mesh(new THREE.DodecahedronGeometry(b[3], 1), bushLeafMat);
+    m.position.set(b[0], b[1], b[2]); roseBush.add(m);
+  });
+  const heroRose = createGardenRose(0xe11d48, 2.3);
+  heroRose.position.set(0, 1.42, 0); heroRose.rotation.x = 0.35;
+  roseBush.add(heroRose);
+  const sideRose = createGardenRose(0xf43f5e, 1.45);
+  sideRose.position.set(0.32, 1.18, 0.24); sideRose.rotation.set(0.4, 0.8, -0.3);
+  roseBush.add(sideRose);
+  roseBush.position.set(3.8, 0, z + 2.6);
+  scene.add(roseBush);
+
+  // Park Bench
+  const bench = new THREE.Group();
+  const bSeat = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.08, 2.55), woodMat);
+  bSeat.position.y = 0.48; bSeat.castShadow = true; bench.add(bSeat);
+  const bBack = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.56, 2.55), woodMat);
+  bBack.position.set(0.4, 0.78, 0); bBack.castShadow = true; bench.add(bBack);
+  [-1.08, 1.08].forEach(lz => {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.48, 0.08), metalMat);
+    leg.position.set(0, 0.24, lz); bench.add(leg);
+  });
+  bench.position.set(2.0, 0, z - 2.6);
+  scene.add(bench);
+
+  // Lamp Post
+  const lamp = new THREE.Group();
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.09, 3.3), metalMat);
+  post.position.y = 1.65; post.castShadow = true; lamp.add(post);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 14, 14), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+  bulb.position.y = 3.45; lamp.add(bulb);
+  lamp.position.set(3.5, 0, z - 2.6);
+  scene.add(lamp);
+
+  // Realistic Layered Trees with Branches & Foliage
+  const tree = new THREE.Group();
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.48, 3.6, 14), woodMat);
+  trunk.position.y = 1.8; trunk.castShadow = true; tree.add(trunk);
+  const branchAngles = [[0.55, 0.45, 0], [-0.55, 0.42, 0.3], [0, 0.45, 0.52]];
+  branchAngles.forEach(ba => {
+    const br = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.16, 1.6, 8), woodMat);
+    br.position.set(ba[0] * 1.1, 3.2, ba[2] * 1.1);
+    br.rotation.set(ba[2], 0, -ba[0]);
+    tree.add(br);
+  });
+  const isBlossom = (Math.abs(z) % 22 === 0);
+  const clusterOffsets = [
+    [0, 4.4, 0, 1.85], [-1.25, 3.85, 0.75, 1.4], [1.25, 3.95, -0.65, 1.45],
+    [0.25, 5.25, 0.45, 1.35], [-0.65, 4.9, -0.7, 1.15], [0.85, 4.7, 0.8, 1.1]
+  ];
+  clusterOffsets.forEach((o, ci) => {
+    const col = isBlossom ? (ci % 2 === 0 ? 0xf472b6 : 0xfbcfe8) : leafShades[ci % leafShades.length];
+    const leaf = new THREE.Mesh(new THREE.DodecahedronGeometry(o[3], 2), new THREE.MeshStandardMaterial({ color: col, roughness: 0.76 }));
+    leaf.position.set(o[0], o[1], o[2]); leaf.scale.set(1.12, 0.88, 1.05); leaf.castShadow = true; tree.add(leaf);
+  });
+  const tx = 11.8 + (Math.abs(z) % 8);
+  tree.position.set(tx, 0, z + 3);
+  scene.add(tree);
+  treePositions.push(new THREE.Vector3(tx, 4.8, z + 3));
+}
+
+// Butterflies & Falling Leaves
+const butterflies = [];
+for (let i = 0; i < 24; i++) {
+  const bGroup = new THREE.Group();
+  const wingCol = flowerColors[i % flowerColors.length];
+  const wingMat = new THREE.MeshBasicMaterial({ color: wingCol, side: THREE.DoubleSide });
+  const wL = new THREE.Mesh(new THREE.CircleGeometry(0.16, 7), wingMat);
+  wL.position.x = -0.11; wL.scale.set(1, 1.45, 1);
+  const wR = new THREE.Mesh(new THREE.CircleGeometry(0.16, 7), wingMat);
+  wR.position.x = 0.11; wR.scale.set(1, 1.45, 1);
+  bGroup.add(wL, wR);
+  const anchor = flowerSpots[i % flowerSpots.length];
+  bGroup.userData = { anchor, wL, wR, phase: Math.random() * 10, spd: 0.9 + Math.random() * 0.85 };
+  scene.add(bGroup);
+  butterflies.push(bGroup);
+}
+
+const fallingLeaves = [];
+const leafGeo = new THREE.PlaneGeometry(0.26, 0.15);
+for (let i = 0; i < 65; i++) {
+  const col = [0xf472b6, 0xfb923c, 0xfacc15, 0x4ade80][i % 4];
+  const l = new THREE.Mesh(leafGeo, new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide }));
+  const tp = treePositions[i % treePositions.length];
+  l.position.set(tp.x + (Math.random() - 0.5) * 16, 1 + Math.random() * 6, tp.z + (Math.random() - 0.5) * 16);
+  l.userData = { vx: -0.016 - Math.random() * 0.016, vy: -0.019 - Math.random() * 0.015, rotSpd: 0.02 + Math.random() * 0.03 };
+  scene.add(l);
+  fallingLeaves.push(l);
+}
+
+// Rickshaw & Boat
+const rickshaw = new THREE.Group();
+const rBody = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.65, 1.62), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+rBody.position.y = 0.65; rBody.castShadow = true; rickshaw.add(rBody);
+const rHood = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 1.42, 14, 1, false, 0, Math.PI), new THREE.MeshStandardMaterial({ color: 0xfacc15, side: THREE.DoubleSide }));
+rHood.rotation.z = Math.PI / 2; rHood.rotation.y = Math.PI / 2; rHood.position.set(0, 1.15, -0.2);
+rickshaw.add(rHood);
+[-0.75, 0.75].forEach(wx => {
+  const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.05, 8, 22), metalMat);
+  wheel.rotation.y = Math.PI / 2; wheel.position.set(wx, 0.42, -0.2); rickshaw.add(wheel);
+});
+rickshaw.position.set(2.4, 0, -6);
+scene.add(rickshaw);
+
+const boat = new THREE.Group();
+const hull = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.58, 4.7), woodMat);
+hull.position.y = 0.25; boat.add(hull);
+const bow = new THREE.Mesh(new THREE.ConeGeometry(1.28, 1.65, 4), woodMat);
+bow.rotation.x = Math.PI / 2; bow.rotation.y = Math.PI / 4; bow.position.set(0, 0.35, 3.05); boat.add(bow);
+const stern = new THREE.Mesh(new THREE.ConeGeometry(1.28, 1.65, 4), woodMat);
+stern.rotation.x = -Math.PI / 2; stern.rotation.y = Math.PI / 4; stern.position.set(0, 0.35, -3.05); boat.add(stern);
+const roof = new THREE.Mesh(new THREE.CylinderGeometry(0.94, 0.94, 2.35, 14, 1, false, 0, Math.PI), new THREE.MeshStandardMaterial({ color: 0xb45309, side: THREE.DoubleSide }));
+roof.rotation.z = Math.PI / 2; roof.rotation.y = Math.PI / 2; roof.position.set(0, 0.66, -0.2);
+boat.add(roof);
+boat.position.set(-7.5, 0.06, 2);
+scene.add(boat);
+
+// Proposal Rose
+function createRealisticRose() {
+  const rose = new THREE.Group();
+  const stemMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.6 });
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.018, 0.46, 10), stemMat);
+  stem.position.y = -0.23; rose.add(stem);
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, side: THREE.DoubleSide });
+  const l1 = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.06), leafMat);
+  l1.position.set(0.06, -0.16, 0); l1.rotation.z = -0.4; rose.add(l1);
+  const l2 = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.06), leafMat);
+  l2.position.set(-0.06, -0.28, 0); l2.rotation.z = 0.4; rose.add(l2);
+  const petalMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.32, metalness: 0.05, side: THREE.DoubleSide });
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 14), new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.4 }));
+  rose.add(core);
+  for (let layer = 0; layer < 3; layer++) {
+    const count = 6 + layer * 3;
+    const rad = 0.045 + layer * 0.028;
+    for (let i = 0; i < count; i++) {
+      const ang = (i / count) * Math.PI * 2 + layer * 0.4;
+      const petal = new THREE.Mesh(new THREE.SphereGeometry(0.048 + layer * 0.01, 10, 10, 0, Math.PI), petalMat);
+      petal.position.set(Math.cos(ang) * rad, 0.01 * layer, Math.sin(ang) * rad);
+      petal.rotation.y = -ang; petal.rotation.x = 0.55 + layer * 0.28; petal.scale.set(1, 1.25, 0.45);
+      rose.add(petal);
+    }
+  }
+  return rose;
+}
+
+// Articulated Human
+function createArticulatedArm(skinMat, sleeveMat, isLeft) {
+  const shoulderPivot = new THREE.Group();
+  shoulderPivot.position.set(isLeft ? -0.24 : 0.24, 1.46, 0);
+  const sleeve = new THREE.Mesh(new THREE.SphereGeometry(0.072, 14, 14), sleeveMat);
+  shoulderPivot.add(sleeve);
+  const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.048, 0.28, 12), skinMat);
+  upperArm.position.y = -0.14; upperArm.castShadow = true; shoulderPivot.add(upperArm);
+  const elbowPivot = new THREE.Group();
+  elbowPivot.position.set(0, -0.28, 0);
+  elbowPivot.add(new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 10), skinMat));
+  const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.036, 0.26, 12), skinMat);
+  forearm.position.y = -0.13; forearm.castShadow = true; elbowPivot.add(forearm);
+  const handGroup = new THREE.Group();
+  handGroup.position.set(0, -0.27, 0);
+  const palm = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.085, 0.032), skinMat);
+  palm.position.y = -0.035; handGroup.add(palm);
+  const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.009, 0.045, 8), skinMat);
+  thumb.position.set(isLeft ? 0.038 : -0.038, -0.03, 0.015); thumb.rotation.z = isLeft ? -0.5 : 0.5; handGroup.add(thumb);
+  for (let f = -1.5; f <= 1.5; f += 1) {
+    const finger = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0065, 0.055, 8), skinMat);
+    finger.position.set(f * 0.016, -0.095, 0); handGroup.add(finger);
+  }
+  elbowPivot.add(handGroup); shoulderPivot.add(elbowPivot);
+  return { shoulder: shoulderPivot, elbow: elbowPivot, hand: handGroup, sleeve };
+}
+
+function createArticulatedLeg(pantMat, shoeMat, xOff) {
+  const hipPivot = new THREE.Group();
+  hipPivot.position.set(xOff, 0.92, 0);
+  const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.075, 0.46, 14), pantMat);
+  thigh.position.y = -0.23; thigh.castShadow = true; hipPivot.add(thigh);
+  const kneePivot = new THREE.Group();
+  kneePivot.position.set(0, -0.46, 0);
+  const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.058, 0.44, 14), pantMat);
+  shin.position.y = -0.22; shin.castShadow = true; kneePivot.add(shin);
+  const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.07, 0.24), shoeMat);
+  shoe.position.set(0, -0.44, 0.05); kneePivot.add(shoe);
+  hipPivot.add(kneePivot);
+  return { hip: hipPivot, knee: kneePivot };
+}
+
+function buildRealisticHuman(isGirl) {
+  const g = new THREE.Group();
+  const skinMat = new THREE.MeshStandardMaterial({ color: isGirl ? 0xf6d3ba : 0xdba57e, roughness: 0.42 });
+  const clothColor = isGirl ? 0x0284c7 : 0xe2e8f0;
+  const clothMat = new THREE.MeshStandardMaterial({ color: clothColor, roughness: 0.48 });
+
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.08, 0.14, 14), skinMat);
+  neck.position.y = 1.57; g.add(neck);
+
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.182, 32, 32), skinMat);
+  head.position.y = 1.75; head.castShadow = true; g.add(head);
+
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.052, 10), skinMat);
+  nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.74, 0.186); g.add(nose);
+
+  const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const pupilMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+  [-0.065, 0.065].forEach(ex => {
+    const ew = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 12), eyeWhiteMat);
+    ew.position.set(ex, 1.78, 0.156); ew.scale.set(1.2, 0.85, 0.6); g.add(ew);
+    const pup = new THREE.Mesh(new THREE.SphereGeometry(0.012, 10, 10), pupilMat);
+    pup.position.set(ex, 1.78, 0.169); g.add(pup);
+  });
+  const smile = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.008, 8, 16, Math.PI), new THREE.MeshBasicMaterial({ color: isGirl ? 0xe11d48 : 0x7c2d12 }));
+  smile.rotation.z = Math.PI; smile.position.set(0, 1.70, 0.169); g.add(smile);
+
+  const facePlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.28, 0.30, 16, 16),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.0, side: THREE.DoubleSide })
+  );
+  facePlane.position.set(0, 1.755, 0.194);
+  facePlane.name = "facePhoto";
+  g.add(facePlane);
+
+  if (isGirl) {
+    const saree = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.35, 1.02, 24), clothMat);
+    saree.position.y = 0.51; saree.name = "saree1"; saree.castShadow = true; g.add(saree);
+
+    const goldBorder = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.022, 8, 30), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.7, roughness: 0.3 }));
+    goldBorder.rotation.x = Math.PI / 2; goldBorder.position.y = 0.08; g.add(goldBorder);
+
+    const blouse = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.155, 0.54, 18), clothMat);
+    blouse.position.y = 1.27; blouse.name = "saree2"; blouse.castShadow = true; g.add(blouse);
+
+    const pallu = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.74, 0.06), clothMat);
+    pallu.position.set(0.02, 1.28, 0.145); pallu.rotation.z = 0.36; pallu.name = "saree3"; g.add(pallu);
+
+    const bindi = new THREE.Mesh(new THREE.CircleGeometry(0.0085, 12), new THREE.MeshBasicMaterial({ color: 0x090d16 }));
+    bindi.position.set(0, 1.822, 0.199); bindi.name = "bindi"; g.add(bindi);
+
+    const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.205, 20, 20), metalMat);
+    hairBack.position.set(0, 1.77, -0.04); g.add(hairBack);
+    const longHair = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.62, 0.12), metalMat);
+    longHair.position.set(0, 1.46, -0.14); g.add(longHair);
+
+    const lL = createArticulatedLeg(clothMat, new THREE.MeshStandardMaterial({ color: 0xfacc15 }), -0.11);
+    const lR = createArticulatedLeg(clothMat, new THREE.MeshStandardMaterial({ color: 0xfacc15 }), 0.11);
+    g.userData.legL = lL; g.userData.legR = lR;
+  } else {
+    const pantMat = new THREE.MeshStandardMaterial({ color: 0xb48356, roughness: 0.7 });
+    const shoeMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.5 });
+
+    const legL = createArticulatedLeg(pantMat, shoeMat, -0.11);
+    const legR = createArticulatedLeg(pantMat, shoeMat, 0.11);
+    g.add(legL.hip, legR.hip);
+    g.userData.legL = legL; g.userData.legR = legR;
+
+    const shirt = new THREE.Mesh(new THREE.CylinderGeometry(0.215, 0.185, 0.64, 18), clothMat);
+    shirt.position.y = 1.24; shirt.name = "shirt"; shirt.castShadow = true; g.add(shirt);
+
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.19, 18, 18), metalMat);
+    hair.position.set(0, 1.81, -0.02); g.add(hair);
+  }
+
+  const armL = createArticulatedArm(skinMat, clothMat, true);
+  const armR = createArticulatedArm(skinMat, clothMat, false);
+  g.add(armL.shoulder, armR.shoulder);
+  g.userData.armL = armL; g.userData.armR = armR;
+
+  return g;
+}
+
+const girl = buildRealisticHuman(true);
+const boy = buildRealisticHuman(false);
+const proposalRose = createRealisticRose();
+proposalRose.visible = false;
+proposalRose.position.set(0, -0.06, 0.04);
+proposalRose.rotation.x = Math.PI / 2 - 0.35;
+boy.userData.armL.hand.add(proposalRose);
+
+const couple = new THREE.Group();
+
+function resetHumanPoses() {
+  proposalRose.visible = false;
+  girl.position.set(-0.27, 0, 0); boy.position.set(0.27, 0, 0);
+  girl.rotation.set(0, 0, 0); boy.rotation.set(0, 0, 0);
+
+  if (boy.userData.legL) {
+    boy.userData.legL.hip.rotation.set(0, 0, 0); boy.userData.legL.knee.rotation.set(0, 0, 0);
+    boy.userData.legR.hip.rotation.set(0, 0, 0); boy.userData.legR.knee.rotation.set(0, 0, 0);
+  }
+
+  girl.userData.armL.shoulder.rotation.set(0, 0, 0.08); girl.userData.armL.elbow.rotation.set(-0.15, 0, 0);
+  girl.userData.armR.shoulder.rotation.set(-0.15, 0, -0.28); girl.userData.armR.elbow.rotation.set(-0.35, 0, -0.15);
+  boy.userData.armL.shoulder.rotation.set(-0.15, 0, 0.28); boy.userData.armL.elbow.rotation.set(-0.35, 0, 0.15);
+  boy.userData.armR.shoulder.rotation.set(0, 0, -0.08); boy.userData.armR.elbow.rotation.set(-0.15, 0, 0);
+}
+
+resetHumanPoses();
+couple.add(girl, boy);
+couple.position.set(0, 0, 2);
+scene.add(couple);
+
+// Interactive Photo Selector & Cropper State
+let cropTarget = 'boy';
+const cropState = {
+  boy: { img: null, ox: 0, oy: -28, zoom: 1.25, bright: 1.06 },
+  girl: { img: null, ox: 0, oy: -18, zoom: 1.35, bright: 1.06 }
+};
+const cropCanvas = document.getElementById('crop-canvas');
+const cropCtx = cropCanvas.getContext('2d');
+let cropDragging = false, lastPointer = { x: 0, y: 0 };
+
+function switchCropTarget(who) {
+  cropTarget = who;
+  document.getElementById('crop-tab-boy').classList.toggle('active', who === 'boy');
+  document.getElementById('crop-tab-girl').classList.toggle('active', who === 'girl');
+  const st = cropState[who];
+  document.getElementById('crop-zoom').value = st.zoom;
+  document.getElementById('crop-bright').value = st.bright;
+  drawCropPreview();
+}
+
+function loadCropImageFromFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      cropState[cropTarget].img = img;
+      autoCenterFace();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function autoCenterFace() {
+  const st = cropState[cropTarget];
+  st.ox = 0;
+  st.oy = cropTarget === 'girl' ? -22 : -30;
+  st.zoom = cropTarget === 'girl' ? 1.45 : 1.35;
+  document.getElementById('crop-zoom').value = st.zoom;
+  drawCropPreview();
+}
+
+function updateCropParams() {
+  const st = cropState[cropTarget];
+  st.zoom = parseFloat(document.getElementById('crop-zoom').value);
+  st.bright = parseFloat(document.getElementById('crop-bright').value);
+  drawCropPreview();
+}
+
+function drawCropPreview() {
+  const w = cropCanvas.width, h = cropCanvas.height;
+  cropCtx.clearRect(0, 0, w, h);
+  cropCtx.fillStyle = '#0f172a';
+  cropCtx.fillRect(0, 0, w, h);
+
+  const st = cropState[cropTarget];
+  if (st.img) {
+    const scale = Math.max(w / st.img.width, h / st.img.height) * st.zoom;
+    const dw = st.img.width * scale, dh = st.img.height * scale;
+    cropCtx.save();
+    cropCtx.filter = `brightness(${st.bright}) contrast(1.08)`;
+    cropCtx.drawImage(st.img, w / 2 - dw / 2 + st.ox, h / 2 - dh / 2 + st.oy, dw, dh);
+    cropCtx.restore();
+  }
+
+  // Oval selection overlay
+  cropCtx.save();
+  cropCtx.strokeStyle = '#f472b6';
+  cropCtx.lineWidth = 2.5;
+  cropCtx.beginPath();
+  cropCtx.ellipse(w / 2, h / 2, 56, 72, 0, 0, Math.PI * 2);
+  cropCtx.stroke();
+  cropCtx.restore();
+}
+
+cropCanvas.addEventListener('pointerdown', e => { cropDragging = true; lastPointer = { x: e.clientX, y: e.clientY }; });
+window.addEventListener('pointermove', e => {
+  if (!cropDragging) return;
+  const st = cropState[cropTarget];
+  st.ox += e.clientX - lastPointer.x;
+  st.oy += e.clientY - lastPointer.y;
+  lastPointer = { x: e.clientX, y: e.clientY };
+  drawCropPreview();
+});
+window.addEventListener('pointerup', () => { cropDragging = false; });
+
+function applyCroppedFace() {
+  const who = cropTarget;
+  const st = cropState[who];
+  if (!st.img) return;
+  const isGirl = who === 'girl';
+  const size = 512;
+  const c = document.createElement('canvas');
+  c.width = size; c.height = size;
+  const ctx = c.getContext('2d');
+
+  const scale = (size / 144) * st.zoom;
+  const dw = st.img.width * scale, dh = st.img.height * scale;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(size * 0.5, size * 0.52, size * 0.39, size * 0.45, 0, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.filter = `brightness(${st.bright}) contrast(1.08) saturate(1.05)`;
+  ctx.drawImage(st.img, size / 2 - dw / 2 + st.ox * 1.4, size / 2 - dh / 2 + st.oy * 1.4, dw, dh);
+
+  const grad = ctx.createRadialGradient(size * 0.5, size * 0.52, size * 0.26, size * 0.5, size * 0.52, size * 0.47);
+  grad.addColorStop(0, 'rgba(0,0,0,0)');
+  grad.addColorStop(1, isGirl ? 'rgba(246,211,186,0.92)' : 'rgba(219,165,126,0.92)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+  ctx.restore();
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.needsUpdate = true;
+  const target = isGirl ? girl : boy;
+  const fp = target.getObjectByName("facePhoto");
+  fp.material.map = tex;
+  fp.material.opacity = 0.96;
+  fp.material.color.setHex(0xffffff);
+  fp.material.needsUpdate = true;
+}
+
+function resetFace(who) {
+  const target = (who === 'girl') ? girl : boy;
+  const fp = target.getObjectByName("facePhoto");
+  fp.material.map = null; fp.material.opacity = 0.0; fp.material.needsUpdate = true;
+}
+
+// Load embedded photos if available
+['boy', 'girl'].forEach(who => {
+  const b64 = EMBEDDED_PHOTOS[who];
+  if (b64 && !b64.startsWith('__')) {
+    const img = new Image();
+    img.onload = () => {
+      cropState[who].img = img;
+      cropTarget = who;
+      applyCroppedFace();
+      drawCropPreview();
+    };
+    img.src = 'data:image/jpeg;base64,' + b64;
+  }
+});
+
+// Time of Day Environment Presets (Day, Noon, Afternoon, Night)
+const timeOrder = ['afternoon', 'day', 'noon', 'night'];
+let timeIdx = 0;
+function setTimeOfDay(preset) {
+  timeIdx = Math.max(0, timeOrder.indexOf(preset));
+  ['day', 'noon', 'afternoon', 'night'].forEach(p => {
+    const el = document.getElementById('env-' + p);
+    if (el) el.classList.toggle('active', p === preset);
+  });
+  const btn = document.getElementById('time-btn');
+  if (preset === 'day') {
+    scene.background = new THREE.Color(0x93c5fd); scene.fog.color = new THREE.Color(0x93c5fd); scene.fog.density = 0.0024;
+    dirLight.color.setHex(0xffffff); dirLight.intensity = 1.35; hemiLight.intensity = 1.1;
+    btn.innerText = "☀️ দিন";
+  } else if (preset === 'noon') {
+    scene.background = new THREE.Color(0x60a5fa); scene.fog.color = new THREE.Color(0xbae6fd); scene.fog.density = 0.0018;
+    dirLight.color.setHex(0xfffbeb); dirLight.intensity = 1.75; hemiLight.intensity = 1.25;
+    btn.innerText = "🌞 দুপুর";
+  } else if (preset === 'afternoon') {
+    scene.background = new THREE.Color(0xfdba74); scene.fog.color = new THREE.Color(0xfdba74); scene.fog.density = 0.0033;
+    dirLight.color.setHex(0xffedd5); dirLight.intensity = 1.4; hemiLight.intensity = 1.0;
+    btn.innerText = "🌅 বিকাল";
+  } else {
+    scene.background = new THREE.Color(0x090d16); scene.fog.color = new THREE.Color(0x090d16); scene.fog.density = 0.0038;
+    dirLight.color.setHex(0x93c5fd); dirLight.intensity = 0.48; hemiLight.intensity = 0.65;
+    btn.innerText = "🌕 রাত";
+    spawnLantern(); spawnLantern();
+  }
+}
+function cycleTime() {
+  timeIdx = (timeIdx + 1) % timeOrder.length;
+  setTimeOfDay(timeOrder[timeIdx]);
+}
+
+// Shayeri Collection
+const shayeris = [
+  "তুমি হাসলে আকাশে রোদ ওঠে,<br>তুমি পাশে থাকলে পৃথিবী থেমে যায়—সিনথিয়া।",
+  "তুমি আমার প্রতিটা প্রার্থনার উত্তর,<br>তুমি আমার জীবনের সবচেয়ে সুন্দর গল্প।",
+  "এই স্বচ্ছ নদীর স্রোত যেমন সাগরে মেশে,<br>তেমনি আমার সব স্বপ্ন গিয়ে থামে শুধু তোমাতে।",
+  "তুমি হাত ধরলে আর কোনো ভয় থাকে না,<br>তুমি পাশে থাকলেই জীবনটা স্বর্গ হয়ে যায়।",
+  "তুমি আমার চোখের কাজল, তুমি আমার বুকের স্পন্দন,<br>তুমি ছাড়া অসম্পূর্ণ আমার প্রতিটি ক্ষণ।",
+  "পাহাড়ের চূড়ায় দাঁড়িয়েও আজ একটাই কথা বলি—<br>তুমি আমার গতকাল, আজ এবং অনন্তকাল।"
+];
+let shIdx = 0;
+function nextShayeri() {
+  shIdx = (shIdx + 1) % shayeris.length;
+  document.getElementById('shayeri-preview').innerHTML = '"' + shayeris[shIdx] + '"';
+}
+function applyShayeriToCard() {
+  document.getElementById('c-text').innerText = '"' + shayeris[shIdx].replace(/<br>/g, ' ') + '"';
+  document.getElementById('card').style.display = 'block';
+  closeM('m-letter');
+}
+
+// Particles
+const lanterns = [], hearts = [], fireworks = [], petals = [];
+let flowerRain = false;
+
+function spawnLantern() {
+  const l = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.15, 0.38, 10), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+  l.position.set(couple.position.x + (Math.random() - 0.5) * 5, 1.4, couple.position.z + (Math.random() - 0.5) * 5);
+  scene.add(l); lanterns.push(l);
+}
+function spawnHeart() {
+  const h = new THREE.Mesh(new THREE.SphereGeometry(0.15), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
+  h.position.set(couple.position.x + (Math.random() - 0.5) * 2.5, 1.5, couple.position.z + (Math.random() - 0.5) * 2.5);
+  scene.add(h); hearts.push(h);
+}
+function launchFirework() {
+  const cx = couple.position.x + (Math.random() - 0.5) * 12;
+  const cy = 7.5 + Math.random() * 4;
+  const cz = couple.position.z - 7 - Math.random() * 6;
+  const col = flowerColors[Math.floor(Math.random() * flowerColors.length)];
+  for (let i = 0; i < 26; i++) {
+    const p = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 6), new THREE.MeshBasicMaterial({ color: col }));
+    p.position.set(cx, cy, cz);
+    const theta = Math.random() * Math.PI * 2, phi = Math.random() * Math.PI, spd = 0.08 + Math.random() * 0.12;
+    p.userData = { vx: Math.sin(phi) * Math.cos(theta) * spd, vy: Math.cos(phi) * spd, vz: Math.sin(phi) * Math.sin(theta) * spd, life: 60 };
+    scene.add(p); fireworks.push(p);
+  }
+}
+
+// Modes
+let mode = 'walk', isProp = false, isYes = false, isDancing = false, isHugging = false, propAng = 0, camDist = 9.5, jx = 0, jy = 0;
+
+function setMode(m) {
+  mode = m; isProp = false; isYes = false; isDancing = false; isHugging = false;
+  document.getElementById('card').style.display = 'none';
+  propLight.intensity = 0;
+  document.querySelectorAll('.row button').forEach(b => b.classList.remove('active'));
+  if (document.getElementById('m-' + m)) document.getElementById('m-' + m).classList.add('active');
+  document.getElementById('bell-btn').style.display = (m === 'rickshaw') ? 'inline-block' : 'none';
+  resetHumanPoses();
+
+  if (m === 'bench') {
+    couple.position.set(1.92, 0.08, -2.6); couple.rotation.y = -Math.PI / 2;
+    if (boy.userData.legL) {
+      boy.userData.legL.hip.rotation.x = -Math.PI / 2; boy.userData.legL.knee.rotation.x = Math.PI / 2;
+      boy.userData.legR.hip.rotation.x = -Math.PI / 2; boy.userData.legR.knee.rotation.x = Math.PI / 2;
+    }
+    boy.userData.armL.shoulder.rotation.set(-0.4, 0, 0.45); boy.userData.armL.elbow.rotation.set(-0.6, 0, 0);
+  } else if (m === 'boat') {
+    couple.position.set(boat.position.x, 0.45, boat.position.z);
+  } else if (m === 'rickshaw') {
+    couple.position.set(rickshaw.position.x, 0.45, rickshaw.position.z);
+  } else {
+    couple.position.set(0, 0, 2);
+  }
+}
+
+function startPropose() {
+  setMode('walk'); isProp = true; propAng = 0;
+  proposalRose.visible = true;
+  propLight.position.copy(couple.position).add(new THREE.Vector3(0, 2.6, 0));
+  propLight.intensity = 3.0;
+  boy.position.set(0.62, -0.34, 0); boy.rotation.y = -Math.PI / 2;
+  if (boy.userData.legL) {
+    boy.userData.legL.hip.rotation.x = -1.2; boy.userData.legL.knee.rotation.x = 1.4;
+    boy.userData.legR.hip.rotation.x = 0.2; boy.userData.legR.knee.rotation.x = 1.6;
+  }
+  boy.userData.armL.shoulder.rotation.set(-1.35, 0, 0.08); boy.userData.armL.elbow.rotation.set(-0.18, 0, 0);
+  girl.position.set(-0.56, 0, 0); girl.rotation.y = Math.PI / 2;
+  girl.userData.armR.shoulder.rotation.set(-0.2, 0, -0.15); girl.userData.armR.elbow.rotation.set(-0.3, 0, 0);
+  document.getElementById('card').style.display = 'block';
+  document.getElementById('yes-box').style.display = 'none';
+  launchFirework();
+  for (let i = 0; i < 16; i++) setTimeout(spawnHeart, i * 130);
+  setTimeout(() => {
+    if (isProp) {
+      isYes = true;
+      document.getElementById('yes-box').style.display = 'block';
+      girl.userData.armR.shoulder.rotation.set(-1.6, 0.3, -0.2); girl.userData.armR.elbow.rotation.set(-1.35, 0, 0);
+      launchFirework();
+      for (let i = 0; i < 22; i++) setTimeout(spawnHeart, i * 100);
+    }
+  }, 2000);
+}
+
+function doHug() {
+  setMode('walk'); isHugging = true;
+  girl.position.set(-0.13, 0, 0); boy.position.set(0.13, 0, 0);
+  girl.rotation.y = Math.PI / 2; boy.rotation.y = -Math.PI / 2;
+  boy.userData.armL.shoulder.rotation.set(-1.28, 0.4, 0.2); boy.userData.armL.elbow.rotation.set(-1.0, 0, 0);
+  boy.userData.armR.shoulder.rotation.set(-1.28, -0.4, -0.2); boy.userData.armR.elbow.rotation.set(-1.0, 0, 0);
+  girl.userData.armL.shoulder.rotation.set(-1.18, 0.34, 0.2); girl.userData.armL.elbow.rotation.set(-0.95, 0, 0);
+  girl.userData.armR.shoulder.rotation.set(-1.18, -0.34, -0.2); girl.userData.armR.elbow.rotation.set(-0.95, 0, 0);
+  for (let i = 0; i < 18; i++) setTimeout(spawnHeart, i * 120);
+}
+
+function startDance() {
+  setMode('walk'); isDancing = true;
+  for (let i = 0; i < 20; i++) setTimeout(spawnHeart, i * 150);
+  launchFirework();
+}
+
+function setSaree(hex) {
+  ["saree1", "saree2", "saree3"].forEach(n => { const o = girl.getObjectByName(n); if (o) o.material.color.setHex(hex); });
+  girl.userData.armL.sleeve.material.color.setHex(hex);
+  girl.userData.armR.sleeve.material.color.setHex(hex);
+}
+function setShirt(hex) {
+  boy.getObjectByName("shirt").material.color.setHex(hex);
+  boy.userData.armL.sleeve.material.color.setHex(hex);
+  boy.userData.armR.sleeve.material.color.setHex(hex);
+}
+function zoom(d) { camDist = Math.max(4.5, Math.min(20, camDist + d)); }
+function openM(id) { document.getElementById(id).style.display = 'flex'; if (id === 'm-photo') drawCropPreview(); }
+function closeM(id) { document.getElementById(id).style.display = 'none'; }
+function saveMsg() {
+  document.getElementById('c-title').innerText = "❤️ তুমি & " + (document.getElementById('in-name').value || "জিহাদ") + " ❤️";
+  document.getElementById('c-text').innerText = '"' + document.getElementById('in-msg').value + '"';
+  closeM('m-letter');
+}
+function toggleFull() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+  else document.exitFullscreen();
+}
+
+// Music Library
+let actx = null, snd = false, timer = null, riverNode = null, trackIdx = 0;
+let customAudioEl = null, customTracks = [], activeCustomIdx = -1;
+const tracks = [
+  [261.63, 329.63, 392.00, 523.25, 493.88, 392.00, 329.63, 293.66],
+  [349.23, 440.00, 523.25, 587.33, 523.25, 440.00, 392.00, 349.23],
+  [329.63, 392.00, 493.88, 659.25, 587.33, 493.88, 392.00, 329.63],
+  [293.66, 369.99, 440.00, 587.33, 554.37, 440.00, 369.99, 329.63],
+  [220.00, 261.63, 329.63, 392.00, 329.63, 293.66, 261.63, 246.94],
+  [392.00, 493.88, 587.33, 783.99, 659.25, 587.33, 493.88, 440.00]
+];
+
+function startRiverAmbience() {
+  if (!actx || riverNode) return;
+  const bufferSize = actx.sampleRate * 2;
+  const noiseBuffer = actx.createBuffer(1, bufferSize, actx.sampleRate);
+  const output = noiseBuffer.getChannelData(0);
+  let b0 = 0, b1 = 0, b2 = 0;
+  for (let i = 0; i < bufferSize; i++) {
+    const white = Math.random() * 2 - 1;
+    b0 = 0.99765 * b0 + white * 0.0990460; b1 = 0.96300 * b1 + white * 0.2965164; b2 = 0.57000 * b2 + white * 1.0526913;
+    output[i] = (b0 + b1 + b2 + white * 0.1848) * 0.04;
+  }
+  riverNode = actx.createBufferSource(); riverNode.buffer = noiseBuffer; riverNode.loop = true;
+  const filter = actx.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.value = 430; filter.Q.value = 0.8;
+  riverNode.connect(filter); filter.connect(actx.destination); riverNode.start();
+}
+
+function startSynthLoop() {
+  clearInterval(timer);
+  let i = 0;
+  timer = setInterval(() => {
+    if (!snd || activeCustomIdx >= 0 || !actx) return;
+    const notes = tracks[trackIdx], freq = notes[i++ % notes.length];
+    [1, 0.5].forEach((mult, idx) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = idx === 0 ? 'sine' : 'triangle'; o.frequency.value = freq * mult;
+      g.gain.setValueAtTime(idx === 0 ? 0.08 : 0.035, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0008, actx.currentTime + 0.75);
+      o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.8);
+    });
+  }, 620);
+}
+
+function toggleSound() {
+  if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+  snd = !snd;
+  document.getElementById('snd-btn').innerText = snd ? "🔊 মিউজিক ও নদী চলছে" : "🔇 মিউট";
+  if (snd) { startRiverAmbience(); if (activeCustomIdx >= 0 && customAudioEl) customAudioEl.play().catch(() => {}); else startSynthLoop(); }
+  else { clearInterval(timer); if (riverNode) { try { riverNode.stop(); } catch(e){} riverNode = null; } if (customAudioEl) customAudioEl.pause(); }
+}
+function selectTrack(idx) { trackIdx = idx; activeCustomIdx = -1; if (customAudioEl) customAudioEl.pause(); if (snd) startSynthLoop(); }
+function nextTrack() {
+  if (customTracks.length > 0 && activeCustomIdx < customTracks.length - 1) playCustomTrack(activeCustomIdx + 1);
+  else { activeCustomIdx = -1; if (customAudioEl) customAudioEl.pause(); trackIdx = (trackIdx + 1) % tracks.length; document.getElementById('track-sel').value = trackIdx; if (snd) startSynthLoop(); }
+}
+function addCustomAudio(e) {
+  Array.from(e.target.files || []).forEach(file => customTracks.push({ name: file.name, url: URL.createObjectURL(file) }));
+  renderCustomAudioList();
+  if (customTracks.length > 0) playCustomTrack(customTracks.length - 1);
+}
+function playCustomTrack(idx) {
+  const item = customTracks[idx]; if (!item) return;
+  activeCustomIdx = idx; clearInterval(timer);
+  if (!customAudioEl) customAudioEl = new Audio();
+  customAudioEl.src = item.url; customAudioEl.loop = true;
+  if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+  snd = true; startRiverAmbience(); customAudioEl.play().catch(() => {});
+  document.getElementById('snd-btn').innerText = "🔊 " + item.name.slice(0, 14);
+  renderCustomAudioList();
+}
+function renderCustomAudioList() {
+  const box = document.getElementById('custom-audio-list'); box.innerHTML = '';
+  customTracks.forEach((t, idx) => {
+    const row = document.createElement('button');
+    row.textContent = (activeCustomIdx === idx ? '▶ ' : '🎵 ') + t.name;
+    row.style.justifyContent = 'flex-start'; if (activeCustomIdx === idx) row.classList.add('active');
+    row.onclick = () => playCustomTrack(idx); box.appendChild(row);
+  });
+}
+function ringBell() {
+  if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+  [0, 0.16].forEach(d => {
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(2200, actx.currentTime + d);
+    g.gain.setValueAtTime(0.2, actx.currentTime + d); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d + 0.12);
+    o.connect(g); g.connect(actx.destination); o.start(actx.currentTime + d); o.stop(actx.currentTime + d + 0.13);
+  });
+}
+
+// Joystick
+const joy = document.getElementById('joy'), knob = document.getElementById('knob');
+let drag = false;
+joy.onpointerdown = e => { drag = true; mv(e); };
+onpointermove = e => { if (drag) mv(e); };
+onpointerup = () => { drag = false; jx = jy = 0; knob.style.transform = 'translate(0,0)'; };
+function mv(e) {
+  const r = joy.getBoundingClientRect(), dx = e.clientX - (r.left + 55), dy = e.clientY - (r.top + 55);
+  const d = Math.min(33, Math.hypot(dx, dy)), a = Math.atan2(dy, dx);
+  jx = Math.cos(a) * d / 33; jy = Math.sin(a) * d / 33;
+  knob.style.transform = `translate(${Math.cos(a)*d}px, ${Math.sin(a)*d}px)`;
+}
+
+// Main Loop
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+
+  const posAttr = riverGeo.attributes.position;
+  for (let i = 0; i < posAttr.count; i++) {
+    const x = riverBasePos[i * 3], y = riverBasePos[i * 3 + 1];
+    posAttr.array[i * 3 + 2] = Math.sin(x * 0.22 + t * 2.0) * 0.18 + Math.cos(y * 0.15 + t * 1.4) * 0.14;
+  }
+  posAttr.needsUpdate = true;
+
+  diyas.forEach((d, idx) => { d.position.y = 0.08 + Math.sin(t * 2.2 + idx) * 0.03; });
+
+  butterflies.forEach(b => {
+    const { anchor, wL, wR, phase, spd } = b.userData;
+    const flap = Math.sin(t * 16 + phase) * 0.85;
+    wL.rotation.y = flap; wR.rotation.y = -flap;
+    b.position.x = anchor.x + Math.sin(t * spd + phase) * 1.0;
+    b.position.y = anchor.y + Math.sin(t * spd * 1.7 + phase) * 0.38;
+    b.position.z = anchor.z + Math.cos(t * spd + phase) * 1.0;
+    b.rotation.y = Math.atan2(Math.cos(t * spd + phase), -Math.sin(t * spd + phase));
+  });
+
+  fallingLeaves.forEach(l => {
+    l.position.x += l.userData.vx + Math.sin(t + l.position.y) * 0.005;
+    l.position.y += l.userData.vy; l.rotation.x += l.userData.rotSpd; l.rotation.z += l.userData.rotSpd;
+    if (l.position.y < 0.05) {
+      const tp = treePositions[Math.floor(Math.random() * treePositions.length)];
+      l.position.set(tp.x + (Math.random() - 0.5) * 7, 4.8 + Math.random() * 2, tp.z + (Math.random() - 0.5) * 7);
+    }
+  });
+
+  if ((Math.abs(jx) > 0.05 || Math.abs(jy) > 0.05) && mode !== 'bench' && !isProp && !isDancing && !isHugging) {
+    const spd = mode === 'rickshaw' ? 0.15 : (mode === 'boat' ? 0.12 : 0.092);
+    couple.position.x += jx * spd; couple.position.z += jy * spd;
+    couple.rotation.y = Math.atan2(jx, jy);
+    if (mode === 'boat') {
+      couple.position.x = Math.min(-4.6, couple.position.x);
+      boat.position.set(couple.position.x, 0.08 + Math.sin(t * 2) * 0.04, couple.position.z);
+      boat.rotation.y = couple.rotation.y;
+    } else if (mode === 'rickshaw') {
+      couple.position.x = Math.max(-1.8, couple.position.x);
+      rickshaw.position.set(couple.position.x, 0, couple.position.z);
+      rickshaw.rotation.y = couple.rotation.y;
+    } else {
+      couple.position.x = Math.max(-2.4, couple.position.x);
+      const stride = t * 7.5;
+      girl.position.y = Math.abs(Math.sin(stride)) * 0.055; boy.position.y = Math.abs(Math.cos(stride)) * 0.055;
+      girl.userData.armL.shoulder.rotation.x = Math.sin(stride) * 0.42; boy.userData.armR.shoulder.rotation.x = -Math.sin(stride) * 0.42;
+      if (boy.userData.legL) {
+        boy.userData.legL.hip.rotation.x = Math.sin(stride) * 0.45; boy.userData.legL.knee.rotation.x = Math.max(0, -Math.sin(stride) * 0.4);
+        boy.userData.legR.hip.rotation.x = -Math.sin(stride) * 0.45; boy.userData.legR.knee.rotation.x = Math.max(0, Math.sin(stride) * 0.4);
+      }
+    }
+  }
+
+  if (isDancing) {
+    couple.rotation.y += 0.025;
+    girl.position.y = Math.abs(Math.sin(t * 5)) * 0.1; boy.position.y = Math.abs(Math.sin(t * 5 + 0.5)) * 0.1;
+    girl.userData.armL.shoulder.rotation.z = 0.8 + Math.sin(t * 4) * 0.4; boy.userData.armR.shoulder.rotation.z = -0.8 - Math.sin(t * 4) * 0.4;
+    if (Math.random() < 0.08) spawnHeart();
+  }
+  if (isYes) girl.position.y = Math.abs(Math.sin(t * 7)) * 0.12;
+
+  if (flowerRain && Math.random() < 0.42) {
+    const pt = new THREE.Mesh(new THREE.CircleGeometry(0.13, 6), new THREE.MeshBasicMaterial({ color: flowerColors[Math.floor(Math.random() * flowerColors.length)], side: THREE.DoubleSide }));
+    pt.position.set(couple.position.x + (Math.random() - 0.5) * 16, 9.5, couple.position.z + (Math.random() - 0.5) * 16);
+    pt.rotation.x = Math.random() * Math.PI; scene.add(pt); petals.push(pt);
+  }
+  petals.forEach((p, i) => { p.position.y -= 0.04; p.rotation.y += 0.05; if (p.position.y < 0.05) { scene.remove(p); petals.splice(i, 1); } });
+  fireworks.forEach((f, i) => { f.position.x += f.userData.vx; f.position.y += f.userData.vy; f.position.z += f.userData.vz; f.userData.vy -= 0.003; f.userData.life--; if (f.userData.life <= 0) { scene.remove(f); fireworks.splice(i, 1); } });
+  lanterns.forEach((l, i) => { l.position.y += 0.03; if (l.position.y > 28) { scene.remove(l); lanterns.splice(i, 1); } });
+  hearts.forEach((h, i) => { h.position.y += 0.04; if (h.position.y > 8.5) { scene.remove(h); hearts.splice(i, 1); } });
+
+  if (isProp) {
+    propAng += 0.015;
+    camera.position.set(couple.position.x + Math.sin(propAng) * 5.2, 3.2, couple.position.z + Math.cos(propAng) * 5.2);
+  } else {
+    camera.position.lerp(new THREE.Vector3(couple.position.x - camDist * 0.55, camDist * 0.65, couple.position.z + camDist * 0.75), 0.1);
+  }
+  camera.lookAt(couple.position.x + 1.0, 1.15, couple.position.z);
+  renderer.render(scene, camera);
+}
+
+window.onresize = () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+};
+animate();
+</script>
+</body>
+</html>
